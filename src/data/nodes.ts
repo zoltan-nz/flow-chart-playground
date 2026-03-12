@@ -1,0 +1,138 @@
+import type { Node } from '@xyflow/react'
+import type { NodeData } from '../types'
+
+export const baseNodes: Node<NodeData>[] = [
+  {
+    id: 'client-top',
+    type: 'authNode',
+    position: { x: 50, y: 50 },
+    data: {
+      label: 'Browser Client',
+      subtitle: 'Login Form',
+      color: '#6366f1',
+      badge: 'Client',
+      icon: '🌐',
+      isActive: false,
+      detail: {
+        tag: 'Client',
+        description: 'The browser collects user credentials (username + password) from a login form and initiates an authentication request.',
+        code: 'fetch("/api/auth/login", {\n  method: "POST",\n  body: JSON.stringify({ username, password })\n})',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'auth-server',
+    type: 'authNode',
+    position: { x: 450, y: 50 },
+    data: {
+      label: 'Auth Server',
+      subtitle: 'Identity Provider',
+      color: '#8b5cf6',
+      badge: 'Server',
+      icon: '🔐',
+      isActive: false,
+      detail: {
+        tag: 'Auth Server',
+        description: 'Receives login credentials, verifies against the database, and if valid, creates and signs a JWT token using a secret key.',
+        code: 'const token = jwt.sign(\n  { sub: user.id, role: user.role },\n  process.env.JWT_SECRET,\n  { expiresIn: "1h" }\n)',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'database',
+    type: 'authNode',
+    position: { x: 850, y: 50 },
+    data: {
+      label: 'Database',
+      subtitle: 'User Store',
+      color: '#06b6d4',
+      badge: 'Storage',
+      icon: '🗄️',
+      isActive: false,
+      detail: {
+        tag: 'Storage',
+        description: 'Stores user records with bcrypt-hashed passwords. The auth server queries here to verify credentials during login.',
+        code: '// bcrypt hash comparison\nawait bcrypt.compare(\n  inputPassword,\n  user.passwordHash\n)',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'secret-key',
+    type: 'authNode',
+    position: { x: 450, y: 280 },
+    data: {
+      label: 'Secret Key',
+      subtitle: 'JWT Signing Key',
+      color: '#f59e0b',
+      badge: 'Crypto',
+      icon: '🔑',
+      isActive: false,
+      detail: {
+        tag: 'Crypto',
+        description: 'A shared secret (or private key in RS256) used to sign and verify JWT tokens. Never exposed to clients — lives only on server.',
+        code: '// .env\nJWT_SECRET=your-256-bit-secret\n\n// RS256 alternative:\n// Use private key to sign,\n// public key to verify',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'client-bottom',
+    type: 'authNode',
+    position: { x: 50, y: 510 },
+    data: {
+      label: 'Browser Client',
+      subtitle: 'Authenticated User',
+      color: '#6366f1',
+      badge: 'Client',
+      icon: '🌐',
+      isActive: false,
+      detail: {
+        tag: 'Client',
+        description: 'After login, the client stores the JWT (localStorage or httpOnly cookie) and attaches it as a Bearer token on subsequent requests.',
+        code: 'fetch("/api/orders", {\n  headers: {\n    Authorization: `Bearer ${token}`\n  }\n})',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'api-server',
+    type: 'authNode',
+    position: { x: 450, y: 510 },
+    data: {
+      label: 'API Server',
+      subtitle: 'Resource Server',
+      color: '#10b981',
+      badge: 'Server',
+      icon: '⚡',
+      isActive: false,
+      detail: {
+        tag: 'API Server',
+        description: 'Receives requests with Bearer tokens. Verifies the JWT signature using the shared secret — no database lookup needed.',
+        code: 'const decoded = jwt.verify(\n  token,\n  process.env.JWT_SECRET\n)\n// decoded.sub = userId\n// decoded.role = "admin"',
+      },
+    },
+    width: 220,
+  },
+  {
+    id: 'resource',
+    type: 'authNode',
+    position: { x: 850, y: 510 },
+    data: {
+      label: 'Protected Resource',
+      subtitle: 'API Response',
+      color: '#10b981',
+      badge: 'Resource',
+      icon: '📦',
+      isActive: false,
+      detail: {
+        tag: 'Resource',
+        description: 'The requested data returned to the client after successful JWT verification. Only accessible with a valid, non-expired token.',
+        code: '// 200 OK\n{\n  "orders": [...],\n  "user": { "id": "123" }\n}',
+      },
+    },
+    width: 220,
+  },
+]
